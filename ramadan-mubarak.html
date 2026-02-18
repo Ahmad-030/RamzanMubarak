@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ramadan Mubarak — Ahmad Asif</title>
+<meta name="description" content="May this blessed month bring peace, mercy and prosperity to your life." />
+<meta property="og:title" content="Ramadan Mubarak — Ahmad Asif" />
+<meta property="og:description" content="May this blessed month bring peace, mercy and prosperity to your life." />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050a1a; }
+
+  #stage {
+    position: relative;
+    width: 100%; height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse 85% 65% at 50% 30%, #0d1630 0%, #080f22 45%, #050a1a 100%);
+  }
+
+  /* Cinematic zoom */
+  #camera {
+    position: absolute; inset: 0;
+    transform: scale(1.08);
+    transition: transform 8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  #camera.zoomed { transform: scale(1.0); }
+
+  /* Overlays */
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 20;
+    background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 45%, rgba(5,10,26,0.78) 100%);
+  }
+  #bottom-fade {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 110px;
+    background: linear-gradient(transparent, rgba(5,10,26,0.7));
+    pointer-events: none; z-index: 21;
+  }
+
+  /* Background glow */
+  #bg-glow {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 65% 55% at 50% 40%, rgba(229,161,32,0.08) 0%, transparent 70%);
+    opacity: 0; transition: opacity 2s ease;
+  }
+  #bg-glow.on { opacity: 1; animation: glowPulse 4s ease-in-out infinite; }
+  @keyframes glowPulse { 0%,100%{opacity:.65} 50%{opacity:1.1} }
+
+  /* Stars */
+  #stars { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s; }
+  #stars.on { opacity: 1; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle var(--dur) ease-in-out infinite var(--del);
+  }
+  .star-gold {
+    position: absolute;
+    animation: twinkleGold var(--dur) ease-in-out infinite var(--del);
+  }
+  @keyframes twinkle {
+    0%,100%{ opacity:.08; transform:scale(0.7); }
+    50%{ opacity:var(--op); transform:scale(1.2); }
+  }
+  @keyframes twinkleGold {
+    0%,100%{ opacity:.08; transform:scale(0.5) rotate(0deg); }
+    50%{ opacity:.9; transform:scale(1.4) rotate(45deg); }
+  }
+
+  /* Moon */
+  #moon-wrap {
+    position: absolute;
+    top: 7%; left: 50%;
+    transform: translateX(-50%) scale(0.25);
+    width: clamp(105px, 15vw, 180px);
+    opacity: 0;
+    transition: opacity 1.8s ease, transform 1.8s cubic-bezier(0.34,1.56,0.64,1);
+    filter: drop-shadow(0 0 35px rgba(249,210,133,0.9)) drop-shadow(0 0 90px rgba(229,161,32,0.45));
+  }
+  #moon-wrap.on { opacity: 1; transform: translateX(-50%) scale(1); }
+  #moon-halo {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, rgba(249,210,133,0.16) 0%, rgba(229,161,32,0.06) 50%, transparent 70%);
+    transform: scale(2.7); transform-origin: center;
+    animation: haloPulse 3s ease-in-out infinite;
+  }
+  @keyframes haloPulse { 0%,100%{opacity:.45} 50%{opacity:1} }
+
+  /* Lanterns */
+  .lantern-wrap {
+    position: absolute;
+    opacity: 0;
+    filter: drop-shadow(0 0 18px rgba(245,185,66,0.6)) drop-shadow(0 0 45px rgba(229,161,32,0.3));
+  }
+  .lantern-wrap.on { opacity: 1; }
+  @keyframes lanternDrop {
+    0%  { transform: translateY(-220px); opacity: 0; }
+    55% { transform: translateY(10px); opacity: 1; }
+    72% { transform: translateY(-5px); }
+    85% { transform: translateY(3px); }
+    100%{ transform: translateY(0); opacity: 1; }
+  }
+  .lantern-animate { animation: lanternDrop 1.3s cubic-bezier(0.34,1.3,0.64,1) forwards; }
+
+  @keyframes lanternFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(var(--fy, -8px)); }
+  }
+  .lantern-float { animation: lanternFloat var(--fd,4s) ease-in-out infinite var(--fdel,0s); }
+
+  #ll { left: clamp(3%,7vw,105px);   top: 11%; width: clamp(46px,6.5vw,82px); }
+  #lr { right: clamp(3%,7vw,105px);  top: 9%;  width: clamp(40px,5.5vw,70px); }
+  #lml{ left: clamp(13%,18vw,200px); top: 15%; width: clamp(27px,3.5vw,50px); }
+  #lmr{ right:clamp(13%,18vw,200px); top: 13%; width: clamp(27px,3.5vw,50px); }
+  @media(max-width:600px){ #lml,#lmr{ display:none; } }
+
+  /* Particles */
+  #particles { position:absolute; inset:0; pointer-events:none; }
+  .particle {
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle, rgba(249,210,133,0.92), rgba(245,185,66,0.15));
+    animation: pRise var(--dur) ease-out infinite var(--del);
+    opacity:0;
+  }
+  @keyframes pRise {
+    0%  { transform:translateY(0) translateX(0) scale(1); opacity:0; }
+    8%  { opacity:.85; }
+    88% { opacity:.25; }
+    100%{ transform:translateY(-130vh) translateX(var(--dx)) scale(0.15); opacity:0; }
+  }
+
+  /* Text center */
+  #text-center {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:1rem 1.5rem; z-index:10;
+  }
+
+  /* Arabic accent */
+  #arabic-accent {
+    font-family:'Cinzel',serif;
+    letter-spacing:.3em; color:rgba(249,210,133,0.5);
+    font-size:clamp(1.15rem,3.2vw,1.75rem); margin-bottom:.9rem;
+    opacity:0; transform:translateY(10px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  #arabic-accent.on { opacity:1; transform:translateY(0); }
+
+  /* Ornament */
+  .orn { width:100%; max-width:min(440px,88vw); opacity:0; transform:scaleX(0); transform-origin:center;
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.34,1.56,0.64,1); }
+  .orn.on { opacity:1; transform:scaleX(1); }
+  #orn-b { transform:scaleX(0) scaleY(-1); }
+  #orn-b.on { transform:scaleX(1) scaleY(-1); }
+  .orn-mb { margin-bottom:.9rem; }
+  .orn-mt { margin-top:.5rem; }
+
+  /* Main title */
+  #main-title {
+    text-align:center;
+    font-family:'Cinzel',serif; font-weight:700;
+    font-size:clamp(2.8rem,8vw,7rem);
+    letter-spacing:.04em; line-height:1.1;
+    background: linear-gradient(135deg,#c47d10 0%,#f9d285 20%,#fff8e7 40%,#f5b942 60%,#fdeac4 80%,#9a5e08 100%);
+    background-size:200% auto;
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    filter:drop-shadow(0 0 30px rgba(245,185,66,0.55));
+    margin:.6rem 0;
+    opacity:0; transform:translateY(40px);
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.16,1,0.3,1);
+    animation: shimmer 5s linear infinite;
+  }
+  #main-title.on { opacity:1; transform:translateY(0); }
+  @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+
+  #title-mubarak {
+    display:block; font-weight:400;
+    font-size:.72em; letter-spacing:.14em; margin-top:.05em;
+  }
+
+  /* Subtext */
+  #subtext {
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic; font-weight:300;
+    font-size:clamp(.9rem,2.2vw,1.3rem);
+    color:rgba(249,210,133,.72);
+    letter-spacing:.06em; line-height:1.9;
+    text-align:center; max-width:min(530px,90vw);
+    margin-top:.8rem;
+    opacity:0; transform:translateY(20px);
+    transition: opacity 1.4s ease .9s, transform 1.4s ease .9s;
+  }
+  #subtext.on { opacity:1; transform:translateY(0); }
+
+  /* Signature */
+  #signature {
+    position:absolute; bottom:1.8rem; left:0; right:0;
+    display:flex; flex-direction:column; align-items:center; gap:.55rem;
+    z-index:15;
+    opacity:0; transform:translateY(12px);
+    transition: opacity 1.5s ease .3s, transform 1.5s ease .3s;
+  }
+  #signature.on { opacity:1; transform:translateY(0); }
+  #sig-line {
+    height:1px; width:120px;
+    background: linear-gradient(90deg, transparent, rgba(245,185,66,0.65), transparent);
+    transform:scaleX(0); transition:transform 1s ease .5s;
+  }
+  #signature.on #sig-line { transform:scaleX(1); }
+  #sig-text {
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:clamp(1.15rem,3.2vw,1.75rem);
+    background: linear-gradient(135deg,#c47d10 0%,#f9d285 35%,#fff8e7 55%,#c47d10 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    letter-spacing:.22em;
+    filter:drop-shadow(0 0 14px rgba(245,185,66,0.5));
+  }
+
+  /* Sound button */
+  #sound-btn {
+    position:fixed; bottom:1.5rem; right:1.5rem; z-index:50;
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid rgba(245,185,66,0.35);
+    background:rgba(5,10,26,0.88);
+    backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; opacity:0;
+    transition: opacity 1s ease, transform .2s ease, border-color .3s ease;
+  }
+  #sound-btn.on { opacity:1; }
+  #sound-btn:hover { transform:scale(1.1); border-color:rgba(245,185,66,0.65); }
+  #sound-btn:active { transform:scale(0.93); }
+  #sound-btn svg { pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <div id="bg-glow"></div>
+    <div id="stars"></div>
+
+    <!-- Moon -->
+    <div id="moon-wrap">
+      <div id="moon-halo"></div>
+      <svg viewBox="0 0 120 120" style="width:100%;height:auto;position:relative;z-index:1;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="mGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="mGrad" cx="40%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="#fff8e7"/>
+            <stop offset="38%" stop-color="#f9d285"/>
+            <stop offset="100%" stop-color="#c47d10"/>
+          </radialGradient>
+          <filter id="mOuter" x="-80%" y="-80%" width="360%" height="360%">
+            <feGaussianBlur stdDeviation="12" result="b2"/>
+            <feColorMatrix in="b2" type="matrix" values="1 .7 0 0 0 .8 .6 0 0 0 0 0 0 0 0 0 0 0 .55 0" result="c"/>
+            <feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <circle cx="62" cy="58" r="46" fill="rgba(245,185,66,0.04)"/>
+        <g filter="url(#mOuter)">
+          <path d="M 62 16 A 42 42 0 1 1 62 100 A 30 30 0 1 0 62 16 Z" fill="url(#mGrad)" filter="url(#mGlow)"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Lanterns -->
+    <!-- Left -->
+    <div class="lantern-wrap" id="ll">
+      <div class="lantern-float" style="--fd:4s;--fdel:.5s;--fy:-9px;">
+        <svg viewBox="0 0 60 100" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="lg1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff8e7" stop-opacity=".9"/><stop offset="50%" stop-color="#f5b942" stop-opacity=".7"/><stop offset="100%" stop-color="#9a5e08" stop-opacity=".4"/></radialGradient>
+            <filter id="lf1"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <line x1="30" y1="0" x2="30" y2="10" stroke="#f5b942" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="30" cy="10" r="2.2" fill="#f5b942"/>
+          <path d="M18 10 Q30 5 42 10 L40 18 Q30 14 20 18Z" fill="#f5b942"/>
+          <path d="M20 18 Q10 35 12 55 Q14 72 30 75 Q46 72 48 55 Q50 35 40 18 Q30 14 20 18Z" fill="url(#lg1)" stroke="#f5b942" stroke-width="1" filter="url(#lf1)"/>
+          <path d="M14 32 Q30 29 46 32" stroke="#f5b942" stroke-width=".8" fill="none" stroke-opacity=".6"/>
+          <path d="M12 45 Q30 42 48 45" stroke="#f5b942" stroke-width=".8" fill="none" stroke-opacity=".6"/>
+          <path d="M13 58 Q30 55 47 58" stroke="#f5b942" stroke-width=".8" fill="none" stroke-opacity=".6"/>
+          <line x1="22" y1="19" x2="18" y2="74" stroke="#f5b942" stroke-width=".6" stroke-opacity=".4"/>
+          <line x1="30" y1="16" x2="30" y2="75" stroke="#f5b942" stroke-width=".6" stroke-opacity=".4"/>
+          <line x1="38" y1="19" x2="42" y2="74" stroke="#f5b942" stroke-width=".6" stroke-opacity=".4"/>
+          <ellipse cx="30" cy="46" rx="11" ry="15" fill="#fff8e7" fill-opacity=".13"/>
+          <path d="M18 73 Q30 77 42 73 L40 80 Q30 84 20 80Z" fill="#f5b942"/>
+          <line x1="30" y1="80" x2="30" y2="93" stroke="#f5b942" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M26 88 Q30 96 34 88" stroke="#f5b942" stroke-width="1" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="lantern-wrap" id="lr">
+      <div class="lantern-float" style="--fd:4.5s;--fdel:1s;--fy:-10px;">
+        <svg viewBox="0 0 60 100" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="lg2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff8e7" stop-opacity=".9"/><stop offset="50%" stop-color="#e9a020" stop-opacity=".7"/><stop offset="100%" stop-color="#7a4a05" stop-opacity=".4"/></radialGradient>
+            <filter id="lf2"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <line x1="30" y1="0" x2="30" y2="10" stroke="#e9a020" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="30" cy="10" r="2.2" fill="#e9a020"/>
+          <path d="M18 10 Q30 5 42 10 L40 18 Q30 14 20 18Z" fill="#e9a020"/>
+          <path d="M20 18 Q10 35 12 55 Q14 72 30 75 Q46 72 48 55 Q50 35 40 18 Q30 14 20 18Z" fill="url(#lg2)" stroke="#e9a020" stroke-width="1" filter="url(#lf2)"/>
+          <path d="M14 32 Q30 29 46 32" stroke="#e9a020" stroke-width=".8" fill="none" stroke-opacity=".6"/>
+          <path d="M12 45 Q30 42 48 45" stroke="#e9a020" stroke-width=".8" fill="none" stroke-opacity=".6"/>
+          <path d="M13 58 Q30 55 47 58" stroke="#e9a020" stroke-width=".8" fill="none" stroke-opacity=".6"/>
+          <line x1="22" y1="19" x2="18" y2="74" stroke="#e9a020" stroke-width=".6" stroke-opacity=".4"/>
+          <line x1="30" y1="16" x2="30" y2="75" stroke="#e9a020" stroke-width=".6" stroke-opacity=".4"/>
+          <line x1="38" y1="19" x2="42" y2="74" stroke="#e9a020" stroke-width=".6" stroke-opacity=".4"/>
+          <ellipse cx="30" cy="46" rx="11" ry="15" fill="#fff8e7" fill-opacity=".13"/>
+          <path d="M18 73 Q30 77 42 73 L40 80 Q30 84 20 80Z" fill="#e9a020"/>
+          <line x1="30" y1="80" x2="30" y2="93" stroke="#e9a020" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M26 88 Q30 96 34 88" stroke="#e9a020" stroke-width="1" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Mid Left -->
+    <div class="lantern-wrap" id="lml" style="opacity:.65!important;">
+      <div class="lantern-float" style="--fd:5s;--fdel:2s;--fy:-6px;">
+        <svg viewBox="0 0 60 100" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="lg3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff8e7" stop-opacity=".8"/><stop offset="100%" stop-color="#9a5e08" stop-opacity=".3"/></radialGradient></defs>
+          <line x1="30" y1="0" x2="30" y2="10" stroke="#c47d10" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M18 10 Q30 5 42 10 L40 18 Q30 14 20 18Z" fill="#c47d10"/>
+          <path d="M20 18 Q10 35 12 55 Q14 72 30 75 Q46 72 48 55 Q50 35 40 18Z" fill="url(#lg3)" stroke="#c47d10" stroke-width="1"/>
+          <path d="M14 32 Q30 29 46 32" stroke="#c47d10" stroke-width=".7" fill="none" stroke-opacity=".5"/>
+          <path d="M12 45 Q30 42 48 45" stroke="#c47d10" stroke-width=".7" fill="none" stroke-opacity=".5"/>
+          <path d="M18 73 Q30 77 42 73 L40 80 Q30 84 20 80Z" fill="#c47d10"/>
+          <line x1="30" y1="80" x2="30" y2="91" stroke="#c47d10" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Mid Right -->
+    <div class="lantern-wrap" id="lmr" style="opacity:.6!important;">
+      <div class="lantern-float" style="--fd:3.8s;--fdel:.7s;--fy:-7px;">
+        <svg viewBox="0 0 60 100" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="lg4" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff8e7" stop-opacity=".8"/><stop offset="100%" stop-color="#9a5e08" stop-opacity=".3"/></radialGradient></defs>
+          <line x1="30" y1="0" x2="30" y2="10" stroke="#f5b942" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M18 10 Q30 5 42 10 L40 18 Q30 14 20 18Z" fill="#f5b942"/>
+          <path d="M20 18 Q10 35 12 55 Q14 72 30 75 Q46 72 48 55 Q50 35 40 18Z" fill="url(#lg4)" stroke="#f5b942" stroke-width="1"/>
+          <path d="M14 32 Q30 29 46 32" stroke="#f5b942" stroke-width=".7" fill="none" stroke-opacity=".5"/>
+          <path d="M12 45 Q30 42 48 45" stroke="#f5b942" stroke-width=".7" fill="none" stroke-opacity=".5"/>
+          <path d="M18 73 Q30 77 42 73 L40 80 Q30 84 20 80Z" fill="#f5b942"/>
+          <line x1="30" y1="80" x2="30" y2="91" stroke="#f5b942" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Particles -->
+    <div id="particles"></div>
+
+    <!-- Text -->
+    <div id="text-center">
+      <div id="arabic-accent">✦ &nbsp; رمضان المبارک &nbsp; ✦</div>
+
+      <!-- Top ornament -->
+      <div class="orn orn-mb" id="orn-t">
+        <svg viewBox="0 0 200 40" style="width:100%;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="og" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="transparent"/>
+              <stop offset="20%" stop-color="#c47d10" stop-opacity=".4"/>
+              <stop offset="50%" stop-color="#f9d285" stop-opacity=".9"/>
+              <stop offset="80%" stop-color="#c47d10" stop-opacity=".4"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+          </defs>
+          <polygon points="100,8 108,20 100,32 92,20" fill="#f9d285" fill-opacity=".6"/>
+          <polygon points="100,12 105,20 100,28 95,20" fill="#fff8e7" fill-opacity=".85"/>
+          <line x1="0" y1="20" x2="82" y2="20" stroke="url(#og)" stroke-width=".8"/>
+          <circle cx="70" cy="20" r="1.6" fill="#f9d285" fill-opacity=".7"/>
+          <circle cx="55" cy="20" r="1.1" fill="#f9d285" fill-opacity=".5"/>
+          <circle cx="40" cy="20" r=".8" fill="#f9d285" fill-opacity=".3"/>
+          <line x1="118" y1="20" x2="200" y2="20" stroke="url(#og)" stroke-width=".8"/>
+          <circle cx="130" cy="20" r="1.6" fill="#f9d285" fill-opacity=".7"/>
+          <circle cx="145" cy="20" r="1.1" fill="#f9d285" fill-opacity=".5"/>
+          <circle cx="160" cy="20" r=".8" fill="#f9d285" fill-opacity=".3"/>
+          <polygon points="82,13 84.5,20 82,27 79.5,20" fill="#f9d285" fill-opacity=".5"/>
+          <polygon points="118,13 120.5,20 118,27 115.5,20" fill="#f9d285" fill-opacity=".5"/>
+        </svg>
+      </div>
+
+      <h1 id="main-title">
+        Ramadan
+        <span id="title-mubarak">Mubarak</span>
+      </h1>
+
+      <!-- Bottom ornament (flipped) -->
+      <div class="orn orn-mt" id="orn-b">
+        <svg viewBox="0 0 200 40" style="width:100%;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="og2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="transparent"/>
+              <stop offset="20%" stop-color="#c47d10" stop-opacity=".4"/>
+              <stop offset="50%" stop-color="#f9d285" stop-opacity=".9"/>
+              <stop offset="80%" stop-color="#c47d10" stop-opacity=".4"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+          </defs>
+          <polygon points="100,8 108,20 100,32 92,20" fill="#f9d285" fill-opacity=".6"/>
+          <polygon points="100,12 105,20 100,28 95,20" fill="#fff8e7" fill-opacity=".85"/>
+          <line x1="0" y1="20" x2="82" y2="20" stroke="url(#og2)" stroke-width=".8"/>
+          <circle cx="70" cy="20" r="1.6" fill="#f9d285" fill-opacity=".7"/>
+          <circle cx="55" cy="20" r="1.1" fill="#f9d285" fill-opacity=".5"/>
+          <line x1="118" y1="20" x2="200" y2="20" stroke="url(#og2)" stroke-width=".8"/>
+          <circle cx="130" cy="20" r="1.6" fill="#f9d285" fill-opacity=".7"/>
+          <circle cx="145" cy="20" r="1.1" fill="#f9d285" fill-opacity=".5"/>
+          <polygon points="82,13 84.5,20 82,27 79.5,20" fill="#f9d285" fill-opacity=".5"/>
+          <polygon points="118,13 120.5,20 118,27 115.5,20" fill="#f9d285" fill-opacity=".5"/>
+        </svg>
+      </div>
+
+      <p id="subtext">
+        May this blessed month bring peace, mercy<br>
+        and prosperity to your life.
+      </p>
+    </div>
+
+    <!-- Signature -->
+    <div id="signature">
+      <div id="sig-line"></div>
+      <p id="sig-text">— Ahmad Asif —</p>
+    </div>
+
+  </div><!-- end camera -->
+
+  <div id="vignette"></div>
+  <div id="bottom-fade"></div>
+</div><!-- end stage -->
+
+<!-- Sound toggle -->
+<button id="sound-btn" aria-label="Toggle sound" title="Add ambient.mp3 in same folder to enable audio">
+  <svg id="ico-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="rgba(245,185,66,0.5)" stroke-width="1.8" stroke-linecap="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+  </svg>
+  <svg id="ico-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="rgba(245,185,66,0.85)" stroke-width="1.8" stroke-linecap="round" style="display:none">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+  </svg>
+</button>
+
+<script>
+// ── Helpers ──────────────────────────────────────────
+const $ = id => document.getElementById(id)
+const rand = (a,b) => Math.random()*(b-a)+a
+
+// ── Build Stars ───────────────────────────────────────
+function buildStars() {
+  const c = $('stars')
+  for (let i=0; i<95; i++) {
+    const s = document.createElement('div')
+    s.className = 'star'
+    const sz = rand(.4,2.9)
+    s.style.cssText = `left:${rand(0,100)}%;top:${rand(0,100)}%;width:${sz}px;height:${sz}px;--dur:${rand(2,5.5)}s;--del:${rand(0,7)}s;--op:${rand(.15,.9)};`
+    c.appendChild(s)
+  }
+  // Gold accent star shapes
+  [[7,5],[19,9],[31,3],[44,7],[57,2],[67,8],[79,5],[89,11],[25,18],[72,15]].forEach(([x,y],i)=>{
+    const s = document.createElement('div')
+    s.className = 'star-gold'
+    s.style.cssText = `left:${x}%;top:${y}%;--dur:${rand(3.5,6.5)}s;--del:${i*0.35}s;`
+    s.innerHTML = `<svg width="8" height="8" viewBox="0 0 10 10"><polygon points="5,0 6,4 10,4 7,6 8,10 5,8 2,10 3,6 0,4 4,4" fill="#f9d285"/></svg>`
+    c.appendChild(s)
+  })
+}
+
+// ── Build Particles ───────────────────────────────────
+function buildParticles() {
+  const c = $('particles')
+  for (let i=0; i<24; i++) {
+    const p = document.createElement('div')
+    p.className = 'particle'
+    const sz = rand(1,3.8)
+    p.style.cssText = `left:${rand(4,96)}%;top:${rand(28,96)}%;width:${sz}px;height:${sz}px;--dur:${rand(11,20)}s;--del:${rand(0,12)}s;--dx:${(Math.random()-.5)*180}px;`
+    c.appendChild(p)
+  }
+}
+
+// ── Drop Lantern helper ───────────────────────────────
+function dropLantern(id, delay) {
+  setTimeout(() => {
+    const el = $(id)
+    if (!el) return
+    el.style.top = id === 'll' ? '11%' : id === 'lr' ? '9%' : id === 'lml' ? '15%' : '13%'
+    el.classList.add('on')
+    const inner = el.querySelector('.lantern-float') || el.firstElementChild
+    if (inner) {
+      inner.style.animation = 'none'
+      inner.classList.add('lantern-animate')
+      setTimeout(() => { inner.style.animation = ''; }, 1300)
+    }
+  }, delay)
+}
+
+// ── Show element helper ───────────────────────────────
+function show(id, delay=0) {
+  setTimeout(() => { const el=$(id); if(el) el.classList.add('on') }, delay)
+}
+function showOrnB(delay=0) {
+  setTimeout(() => {
+    const el = $('orn-b')
+    if (el) {
+      el.style.transition = 'opacity 1.2s ease, transform 1.2s cubic-bezier(0.34,1.56,0.64,1)'
+      el.classList.add('on')
+    }
+  }, delay)
+}
+
+// ── Animation Timeline ────────────────────────────────
+buildStars()
+buildParticles()
+
+// Scene 1 — 0.3s: Stars + Moon
+setTimeout(() => {
+  $('stars').classList.add('on')
+  setTimeout(() => $('moon-wrap').classList.add('on'), 250)
+  setTimeout(() => $('camera').classList.add('zoomed'), 100)
+}, 300)
+
+// Scene 2 — 2.2s: Lanterns + Particles
+setTimeout(() => {
+  dropLantern('ll',   0)
+  dropLantern('lr',  320)
+  dropLantern('lml', 640)
+  dropLantern('lmr', 950)
+  setTimeout(() => $('particles').style.opacity = 1, 400)
+}, 2200)
+
+// Scene 3 — 4.0s: Text
+setTimeout(() => {
+  show('arabic-accent')
+  show('orn-t', 200)
+  show('main-title', 400)
+  showOrnB(600)
+  show('subtext', 900)
+}, 4000)
+
+// Scene 4 — 6.0s: Glow + Signature + Sound btn
+setTimeout(() => {
+  $('bg-glow').classList.add('on')
+  show('signature')
+  setTimeout(() => $('sound-btn').classList.add('on'), 800)
+}, 6000)
+
+// ── Audio ─────────────────────────────────────────────
+let playing = false
+const audio = new Audio('ambient.mp3')
+audio.loop = true
+audio.volume = 0
+
+$('sound-btn').addEventListener('click', () => {
+  playing = !playing
+  $('ico-off').style.display = playing ? 'none'  : 'block'
+  $('ico-on').style.display  = playing ? 'block' : 'none'
+  if (playing) {
+    audio.currentTime = 0
+    audio.play().catch(()=>{})
+    // Fade in
+    let v = 0
+    const fi = setInterval(() => {
+      v = Math.min(v + 0.01, 0.35)
+      audio.volume = v
+      if (v >= 0.35) clearInterval(fi)
+    }, 80)
+    // Stop after 10 seconds
+    setTimeout(() => {
+      const fo = setInterval(() => {
+        audio.volume = Math.max(0, audio.volume - 0.02)
+        if (audio.volume <= 0) { audio.pause(); clearInterval(fo); playing=false; $('ico-off').style.display='block'; $('ico-on').style.display='none'; }
+      }, 80)
+    }, 5000)
+  } else {
+    audio.pause()
+    audio.volume = 0
+  }
+})
+</script>
+</body>
+</html>
